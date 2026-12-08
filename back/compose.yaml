@@ -1,0 +1,60 @@
+services:
+    mysql:
+        image: mysql:8.0
+        container_name: workplanner-mysql
+        restart: unless-stopped
+        environment:
+            MYSQL_ROOT_PASSWORD: workplanner_root
+            MYSQL_DATABASE: workplanner_db
+            MYSQL_USER: workplanner_user
+            MYSQL_PASSWORD: workplanner_password
+        ports:
+            - '3307:3306'
+        volumes:
+            - workplanner_mysql_data:/var/lib/mysql
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'mysqladmin',
+                    'ping',
+                    '-h',
+                    'localhost',
+                    '-u',
+                    'root',
+                    '-pworkplanner_root',
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    redis:
+        image: redis:7
+        container_name: workplanner-redis
+        restart: unless-stopped
+        ports:
+            - '6379:6379'
+        volumes:
+            - workplanner_redis_data:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    phpmyadmin:
+        image: phpmyadmin:latest
+        container_name: workplanner-phpmyadmin
+        restart: unless-stopped
+        environment:
+            PMA_HOST: mysql
+            PMA_PORT: 3306
+        ports:
+            - '8081:80'
+        depends_on:
+            mysql:
+                condition: service_healthy
+
+volumes:
+    workplanner_mysql_data:
+    workplanner_redis_data:

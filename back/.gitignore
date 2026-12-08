@@ -2,10 +2,8 @@
 node_modules/
 
 # Build output
-/dist
-
-# Prisma migrations (if you want to exclude them)
-prisma/migrations/
+/dists
+dist/
 
 # Environment variables
 .env
