@@ -44,11 +44,6 @@ export class AuthController {
         @Body() signInDto: SignIn,
         @Res({ passthrough: true }) response: Response,
     ) {
-        console.log(
-            'auth.controller - Login attempt : ',
-            signInDto.email,
-            signInDto.password,
-        );
         return this.authService.signIn(
             signInDto.email,
             signInDto.password,
@@ -101,7 +96,6 @@ export class AuthController {
     @Public()
     @Get('cookies')
     getCookies(@Req() request: Request) {
-        console.log('Cookies reçus côté serveur :', request.cookies);
         return request.cookies;
     }
 
@@ -118,11 +112,6 @@ export class AuthController {
         request.session.visits = request.session.visits
             ? request.session.visits + 1
             : 1;
-
-        console.log(
-            '@Get(sessions/:userId) Session reçus côté serveur :',
-            request.session,
-        );
 
         return {
             userId: request.session.userId,

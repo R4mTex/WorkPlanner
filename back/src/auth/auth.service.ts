@@ -30,7 +30,6 @@ export class AuthService {
         user: Omit<User, 'password' | 'hashedRefreshToken'>;
     }> {
         const user = await this.userService.findByEmail(email);
-        console.log('auth.service - user : ', user);
 
         if (!user) {
             throw new UnauthorizedException(
@@ -42,7 +41,6 @@ export class AuthService {
         console.log(generateHash); */
 
         const isPasswordValid = await argon2.verify(user.password, pass);
-        console.log('auth.service - isPasswordValid : ', isPasswordValid);
 
         if (!isPasswordValid) {
             throw new UnauthorizedException(
@@ -67,8 +65,6 @@ export class AuthService {
             secret: process.env.JWT_REFRESH_SECRET_KEY,
             expiresIn: refreshExpire,
         });
-        console.log('auth.service - accessToken : ', accessToken);
-        console.log('auth.service - refreshToken : ', refreshToken);
 
         const hashedRefreshToken = await argon2.hash(refreshToken);
         await this.userService.updateRefreshToken(user.id, hashedRefreshToken);
@@ -173,7 +169,7 @@ export class AuthService {
                 refreshToken: newRefreshToken,
             };
         } catch (error) {
-            console.error('[Auth] Error during refresh.');
+            console.error('[Auth] Error during refresh:', error);
             throw new UnauthorizedException('Token refresh failed.');
         }
     }
@@ -183,24 +179,13 @@ export class AuthService {
         request: Request,
     ): Promise<{ message: string }> {
         try {
-            console.log(
-                '@Post(logout) Session avant suppression: ',
-                request.session,
-            );
-
             const userId = request.session?.userId;
-            console.log('userId : ', userId);
 
             if (!userId) {
                 throw new UnauthorizedException(
                     'User ID not found during logout',
                 );
             }
-
-            console.log(
-                'Headers envoyés avant suppression au client :',
-                response.getHeaders(),
-            );
 
             console.log('Start clear Cookies');
 
@@ -231,17 +216,7 @@ export class AuthService {
 
             console.log('Clear refresh_token cookie');
 
-            console.log(
-                'Headers envoyés après suppression au client :',
-                response.getHeaders(),
-            );
-
             await this.redisClient.del(`user-${userId}`);
-
-            console.log(
-                '`user-${userId}` : ',
-                await this.redisClient.hgetall(`user-${userId}`),
-            );
 
             await this.prisma.user.update({
                 where: { id: userId },
@@ -268,9 +243,6 @@ export class AuthService {
                     }
                 });
             });
-
-            console.log('Cookies après suppression : ', request.cookies);
-            console.log('Session après suppression : ', request.session);
 
             return { message: 'Suppréssion des caches bien effectué' };
         } catch (error) {
